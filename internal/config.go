@@ -9,14 +9,13 @@ import (
 )
 
 type HTTPServer struct {
-	Addr string
+	Addr string `yaml:"address" env-required:"true"`
 }
 
 type Config struct {
-	//env-default:"production"
-	Env         string `yaml:"env"env:"Env"env-required"true"`
-	StoragePath string `yaml:"storage_path env-required"true"`
-	HTTPServer  `yaml:"http_server"`
+	Env         string     `yaml:"env" env:"ENV" env-required:"true"`
+	StoragePath string     `yaml:"storage_path" env-required:"true"`
+	HTTPServer  HTTPServer `yaml:"http_server"`
 }
 
 func MustLoad() *Config {
@@ -39,7 +38,7 @@ func MustLoad() *Config {
 	var cfg Config
 	err := cleanenv.ReadConfig(configpath, &cfg)
 	if err != nil {
-		log.Fatalf("not read config file %s", err.Error())
+		log.Fatalf("not read config file  %s", err.Error())
 	}
 	return &cfg
 }
