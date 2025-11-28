@@ -13,13 +13,22 @@ import (
 
 	config "github.com/leenarpawar13/students-api/internal"
 	"github.com/leenarpawar13/students-api/internal/http/handlers/student"
+	"github.com/leenarpawar13/students-api/internal/storage/sqllite"
 )
 
 func main() {
 	cfg := config.MustLoad()
 
+	storage, err := sqllite.New(cfg)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+	slog.Info("storage initualize", slog.String("env", cfg.Env), slog.String("version", "1.0.0"))
+
 	router := http.NewServeMux()
-	router.HandleFunc("/api/students", student.New)
+	router.HandleFunc("/api/students", student.New(storage))
+	router.HandleFunc("/api/students/{id}", student.GetById(storage))
 
 	server := http.Server{
 		Addr:    cfg.HTTPServer.Addr,
