@@ -27,8 +27,15 @@ func main() {
 	slog.Info("storage initualize", slog.String("env", cfg.Env), slog.String("version", "1.0.0"))
 
 	router := http.NewServeMux()
-	router.HandleFunc("/api/students", student.New(storage))
-	router.HandleFunc("/api/students/{id}", student.GetById(storage))
+
+	// POST /api/students
+	router.HandleFunc("POST /api/students", student.New(storage))
+
+	// GET /api/students/10
+	router.HandleFunc("GET /api/students/{id...}", student.GetById(storage))
+
+	// GET /api/students
+	router.HandleFunc("GET /api/students", student.GetList(storage))
 
 	server := http.Server{
 		Addr:    cfg.HTTPServer.Addr,

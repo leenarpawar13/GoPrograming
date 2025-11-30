@@ -58,6 +58,7 @@ func New(storage storage.Storage) http.HandlerFunc {
 
 func GetById(storage storage.Storage) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+
 		id := r.PathValue("id")
 		slog.Info("getting a students", slog.String("id", id))
 		intId, err := strconv.ParseInt(id, 10, 64)
@@ -72,5 +73,16 @@ func GetById(storage storage.Storage) http.HandlerFunc {
 			response.WriteJson(w, http.StatusInternalServerError, response.GeneralError(err))
 		}
 		response.WriteJson(w, http.StatusOK, student)
+	}
+}
+func GetList(storage storage.Storage) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		slog.Info("Getting all students")
+		students, err := storage.GetStudent()
+		if err != nil {
+			response.WriteJson(w, http.StatusInternalServerError, err)
+			return
+		}
+		response.WriteJson(w, http.StatusOK, students)
 	}
 }

@@ -24,7 +24,7 @@ func New(cfg *config.Config) (*Sqllite, error) {
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		name TEXT,
 		email TEXT,
-		age INTEGER
+        age INTEGER
 	);`)
 	if err != nil {
 		return nil, err
@@ -35,27 +35,27 @@ func New(cfg *config.Config) (*Sqllite, error) {
 
 func (s *Sqllite) CreateStudent(name string, email string, age int) (int64, error) {
 
-	stat, err := s.DB.Prepare("INSERT INTO students(name,email,age) VALUES(?,?,?)")
+	stmt, err := s.DB.Prepare("INSERT INTO students(name, email, age) VALUES (?, ?, ?)")
+	if err != nil {
+		return 0, err
+	}
+	defer stmt.Close()
 
+	result, err := stmt.Exec(name, email, age)
 	if err != nil {
 		return 0, err
 	}
 
-	defer stat.Close()
+	lastID, err := result.LastInsertId()
+	if err != nil {
+		return 0, err
+	}
 
-	result, err := stat.Exec(name, email, age)
-	if err != nil {
-		return 0, err
-	}
-	Lastid, err := result.LastInsertId()
-	if err != nil {
-		return 0, err
-	}
-	return Lastid, nil
-	//return 0, nil
+	return lastID, nil
 }
 
 func (s *Sqllite) GetStudentById(id int64) (types.Student, error) {
+
 	stmt, err := s.DB.Prepare("SELECT id, name, email, age FROM students WHERE id = ? LIMIT 1")
 	if err != nil {
 		return types.Student{}, err
@@ -70,12 +70,34 @@ func (s *Sqllite) GetStudentById(id int64) (types.Student, error) {
 		&student.Email,
 		&student.Age,
 	)
+
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return types.Student{}, fmt.Errorf("no student found with id %d", id)
 		}
-		return types.Student{}, fmt.Errorf("query error: %w", err)
+		return types.Student{}, err
 	}
 
 	return student, nil
+}
+
+func (s *Sqllite) GetStudent() ([]types.Student, error) {
+
+	rows, err := s.DB.Query("SELECT id, name, email, age FROM students")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var students []types.Student
+
+	for rows.Next() {
+		var st types.Student
+		if err := rows.Scan(&st.Id, &st.Name, &st.Email, &st.Age); err != nil {
+			return nil, err
+		}
+		students = append(students, st)
+	}
+
+	return students, nil
 }
