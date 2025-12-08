@@ -1,0 +1,15 @@
+version: "3.9"
+
+services:
+  students-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: students-api
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data       # persist SQLite database
+      - ./config:/app/config   # mount config folder
+    environment:
+      - ENV=local
